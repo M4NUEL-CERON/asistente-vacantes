@@ -21,7 +21,9 @@ export async function POST(request: Request) {
     const respuesta = await conRespaldo(modelos, (model) =>
       ai.models.generateContent({
         model,
-        contents: crearPrompt(solicitud.data),
+        contents: solicitud.data.cvPdf
+          ? [{ inlineData: { mimeType: "application/pdf", data: solicitud.data.cvPdf } }, { text: crearPrompt(solicitud.data) }]
+          : crearPrompt(solicitud.data),
         config: { responseMimeType: "application/json", responseJsonSchema: resultadoJsonSchema },
       }),
     );

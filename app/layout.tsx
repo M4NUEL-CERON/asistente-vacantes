@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -14,8 +14,10 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Asistente de vacantes",
-  description: "Compara tu CV con una oferta de trabajo y descubre qué te falta",
+  description: "Compara tu CV (texto o PDF) con una oferta de trabajo y descubre qué te falta. Con tecnología de Gemini.",
 };
+
+export const viewport: Viewport = { themeColor: "#14163a" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

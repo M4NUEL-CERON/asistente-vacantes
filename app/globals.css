@@ -1,26 +1,123 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-cielo: #14163a;
+  --color-cielo-hondo: #0d0f2b;
+  --color-panel: #1b1e4a;
+  --color-borde: rgb(244 241 255 / 0.12);
+  --color-luz: #f4f1ff;
+  --color-tenue: #b9b6e3;
+  --color-apagado: #9693c9;
+  --color-gemini: #2f63e0;
+  --color-gemini-claro: #8fb2ff;
+  --color-cumple: #5eead4;
+  --color-parcial: #fbbf77;
+  --color-falta: #ff8aa6;
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --ease-salida: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
+  background: var(--color-cielo-hondo);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  color: var(--color-luz);
+  font-family: var(--font-sans);
+  /* Cielo: degradado índigo con un mosaico de 46 estrellas al azar (semilla fija). */
+  background:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='640'><circle cx='207' cy='97' r='1.4' fill='%23f4f1ff' fill-opacity='0.25'/><circle cx='526' cy='60' r='1.1' fill='%23f4f1ff' fill-opacity='0.25'/><circle cx='24' cy='278' r='0.6' fill='%23f4f1ff' fill-opacity='0.35'/><circle cx='353' cy='38' r='1.1' fill='%23f4f1ff' fill-opacity='0.25'/><circle cx='404' cy='373' r='0.6' fill='%23f4f1ff' fill-opacity='0.7'/><circle cx='625' cy='30' r='0.6' fill='%238fb2ff' fill-opacity='0.5'/><circle cx='92' cy='75' r='0.8' fill='%23f4f1ff' fill-opacity='0.35'/><circle cx='372' cy='409' r='0.8' fill='%23f4f1ff' fill-opacity='0.25'/><circle cx='361' cy='396' r='0.8' fill='%23f4f1ff' fill-opacity='0.7'/><circle cx='298' cy='591' r='0.8' fill='%23f4f1ff' fill-opacity='0.5'/><circle cx='508' cy='447' r='0.6' fill='%23f4f1ff' fill-opacity='0.25'/><circle cx='336' cy='560' r='1.4' fill='%23f4f1ff' fill-opacity='0.7'/><circle cx='390' cy='47' r='1.1' fill='%23f4f1ff' fill-opacity='0.7'/><circle cx='485' cy='97' r='0.8' fill='%23f4f1ff' fill-opacity='0.7'/><circle cx='616' cy='50' r='1.1' fill='%23f4f1ff' fill-opacity='0.5'/><circle cx='445' cy='380' r='1.1' fill='%23f4f1ff' fill-opacity='0.7'/><circle cx='538' cy='605' r='0.8' fill='%23f4f1ff' fill-opacity='0.25'/><circle cx='468' cy='198' r='1.1' fill='%23f4f1ff' fill-opacity='0.7'/><circle cx='459' cy='568' r='0.8' fill='%238fb2ff' fill-opacity='0.25'/><circle cx='227' cy='391' r='0.8' fill='%23f4f1ff' fill-opacity='0.25'/><circle cx='492' cy='83' r='0.6' fill='%238fb2ff' fill-opacity='0.7'/><circle cx='587' cy='318' r='0.6' fill='%238fb2ff' fill-opacity='0.7'/><circle cx='352' cy='565' r='0.8' fill='%238fb2ff' fill-opacity='0.5'/><circle cx='631' cy='437' r='0.8' fill='%23f4f1ff' fill-opacity='0.35'/><circle cx='53' cy='97' r='1.4' fill='%23f4f1ff' fill-opacity='0.35'/><circle cx='310' cy='377' r='0.8' fill='%23f4f1ff' fill-opacity='0.5'/><circle cx='93' cy='342' r='1.1' fill='%23f4f1ff' fill-opacity='0.5'/><circle cx='442' cy='330' r='1.1' fill='%238fb2ff' fill-opacity='0.25'/><circle cx='576' cy='499' r='1.4' fill='%238fb2ff' fill-opacity='0.7'/><circle cx='255' cy='66' r='1.4' fill='%23f4f1ff' fill-opacity='0.7'/><circle cx='122' cy='630' r='0.8' fill='%23f4f1ff' fill-opacity='0.35'/><circle cx='218' cy='34' r='0.6' fill='%23f4f1ff' fill-opacity='0.35'/><circle cx='607' cy='393' r='0.6' fill='%238fb2ff' fill-opacity='0.35'/><circle cx='95' cy='161' r='0.8' fill='%238fb2ff' fill-opacity='0.5'/><circle cx='79' cy='543' r='0.8' fill='%238fb2ff' fill-opacity='0.7'/><circle cx='200' cy='92' r='1.4' fill='%23f4f1ff' fill-opacity='0.5'/><circle cx='306' cy='443' r='1.1' fill='%23f4f1ff' fill-opacity='0.25'/><circle cx='609' cy='338' r='0.6' fill='%23f4f1ff' fill-opacity='0.25'/><circle cx='626' cy='553' r='1.4' fill='%23f4f1ff' fill-opacity='0.5'/><circle cx='581' cy='228' r='0.6' fill='%23f4f1ff' fill-opacity='0.5'/><circle cx='392' cy='505' r='0.6' fill='%238fb2ff' fill-opacity='0.35'/><circle cx='474' cy='145' r='1.1' fill='%23f4f1ff' fill-opacity='0.7'/><circle cx='468' cy='633' r='0.8' fill='%23f4f1ff' fill-opacity='0.7'/><circle cx='124' cy='387' r='0.8' fill='%23f4f1ff' fill-opacity='0.7'/><circle cx='611' cy='233' r='0.6' fill='%23f4f1ff' fill-opacity='0.25'/><circle cx='301' cy='216' r='0.8' fill='%238fb2ff' fill-opacity='0.25'/></svg>") 0 0 / 640px 640px,
+    linear-gradient(180deg, var(--color-cielo) 0%, var(--color-cielo-hondo) 100%);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgb(143 178 255 / 0.35);
+  color: #fff;
+}
+
+textarea {
+  caret-color: var(--color-gemini-claro);
+  scrollbar-color: rgb(244 241 255 / 0.25) transparent;
+  scrollbar-width: thin;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gemini-claro);
+  outline-offset: 3px;
+}
+
+a {
+  text-underline-offset: 0.2em;
+}
+
+/* Trazo de una línea de constelación: los paths usan pathLength="1". */
+@keyframes trazo {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes encender {
+  from { opacity: 0; transform: scale(0.3); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes surgir {
+  from { opacity: 0; transform: translateY(10px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+/* Bucle del cargador: la línea se dibuja, se sostiene y se apaga. */
+@keyframes trazo-bucle {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  45%, 80% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+@keyframes titilar {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+.trazo {
+  stroke-dasharray: 1;
+  animation: trazo 0.9s var(--ease-salida) both;
+}
+
+.encender {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: encender 0.6s var(--ease-salida) both;
+}
+
+.surgir {
+  animation: surgir 0.7s var(--ease-salida) both;
+}
+
+.trazo-bucle {
+  stroke-dasharray: 1;
+  animation: trazo-bucle 4.2s var(--ease-salida) infinite both;
+}
+
+.titilar {
+  animation: titilar 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /* Sin bucle, la constelación del cargador queda dibujada y quieta. */
+  .trazo-bucle {
+    animation: none;
+    stroke-dasharray: none;
+  }
 }

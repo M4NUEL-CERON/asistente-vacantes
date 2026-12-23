@@ -1,11 +1,19 @@
 import { z } from "zod";
+import { MAX_PDF_BASE64, MAX_TEXTO } from "./limites";
 
-export const MAX_TEXTO = 15_000;
+export { MAX_TEXTO };
 
-export const solicitudSchema = z.object({
-  cv: z.string().trim().min(50, "Pega tu CV completo (mínimo 50 caracteres).").max(MAX_TEXTO),
-  oferta: z.string().trim().min(50, "Pega la oferta completa (mínimo 50 caracteres).").max(MAX_TEXTO),
-});
+export const solicitudSchema = z
+  .object({
+    cv: z.string().trim().max(MAX_TEXTO).optional(),
+    // "JVBER" es "%PDF" en base64: la firma de todo PDF.
+    cvPdf: z.string().max(MAX_PDF_BASE64, "El PDF pesa más de 3 MB.").startsWith("JVBER", "El archivo no es un PDF.").optional(),
+    oferta: z.string().trim().min(50, "Pega la oferta completa (mínimo 50 caracteres).").max(MAX_TEXTO),
+  })
+  .refine((s) => s.cvPdf || (s.cv ?? "").length >= 50, {
+    message: "Pega tu CV completo (mínimo 50 caracteres) o sube el PDF.",
+    path: ["cv"],
+  });
 
 export const resultadoSchema = z.object({
   puntaje: z.number().int().min(0).max(100).describe("Encaje del CV con la oferta, de 0 a 100"),
@@ -28,7 +36,7 @@ export type Resultado = z.infer<typeof resultadoSchema>;
 
 export const resultadoJsonSchema = z.toJSONSchema(resultadoSchema);
 
-export function crearPrompt({ cv, oferta }: Solicitud): string {
+export function crearPrompt({ cv, cvPdf, oferta }: Solicitud): string {
   return `Eres un reclutador técnico. Compara el CV con la oferta de trabajo y responde en español.
 
 Reglas:
@@ -41,7 +49,7 @@ ${oferta}
 </oferta>
 
 <cv>
-${cv}
+${cvPdf ? "El CV es el PDF adjunto." : cv}
 </cv>`;
 }
 

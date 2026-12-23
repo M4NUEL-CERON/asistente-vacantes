@@ -9,6 +9,11 @@ describe("solicitudSchema", () => {
     expect(r.success).toBe(false);
   });
 
+  it("acepta un PDF en lugar del texto del CV y rechaza otros archivos", () => {
+    expect(solicitudSchema.safeParse({ cvPdf: "JVBERi0xLjcK", oferta: texto("Java ") }).success).toBe(true);
+    expect(solicitudSchema.safeParse({ cvPdf: "iVBORw0KGgo=", oferta: texto("Java ") }).success).toBe(false);
+  });
+
   it("acepta CV y oferta completos", () => {
     expect(solicitudSchema.safeParse({ cv: texto("Spring "), oferta: texto("Java ") }).success).toBe(true);
   });
@@ -33,6 +38,10 @@ describe("crearPrompt", () => {
     expect(p).toContain("Oferta con Kafka");
     expect(p).toContain("CV con Spring Boot");
     expect(p).toContain("Nunca supongas experiencia");
+  });
+
+  it("remite al PDF adjunto cuando no hay texto", () => {
+    expect(crearPrompt({ cvPdf: "JVBER", oferta: "Oferta" })).toContain("El CV es el PDF adjunto.");
   });
 });
 
