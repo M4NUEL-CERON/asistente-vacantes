@@ -2,6 +2,8 @@
 
 **Demo:** https://asistente-vacantes.vercel.app
 
+[![Portada de Asistente de vacantes: tarjeta de ejemplo con puntaje 84 y la constelación de requisitos](docs/vista-previa.jpg)](https://asistente-vacantes.vercel.app)
+
 Pegas o subes tu CV (texto o PDF) y pegas una oferta de trabajo, y la IA te dice:
 
 - **Cuánto encajas** (0–100) y por qué.
