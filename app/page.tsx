@@ -226,6 +226,7 @@ export default function Home() {
           <div>
             <TituloAnimado
               texto="¿Cuánto encaja tu CV con la vacante?"
+              resaltar="encaja"
               className="font-display text-[clamp(2.4rem,5.4vw,4.6rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-balance"
             />
             <p className="entrar mt-6 max-w-xl text-lg leading-relaxed text-pretty text-tenue" style={{ animationDelay: "650ms" }}>
@@ -235,7 +236,7 @@ export default function Home() {
             <div className="entrar mt-9 flex flex-wrap items-center gap-3" style={{ animationDelay: "800ms" }}>
               <a
                 href="#analizar"
-                className="rounded-full bg-gemini px-7 py-3.5 font-semibold text-white transition-[transform,background-color] duration-300 ease-(--ease-salida) hover:-translate-y-0.5 hover:bg-[#3a6ff0]"
+                className="boton-gemini rounded-full px-7 py-3.5 font-semibold text-white transition-[transform,background-color] duration-300 ease-(--ease-salida) hover:-translate-y-0.5 hover:bg-[#3a6ff0]"
               >
                 Analizar mi CV
               </a>
@@ -367,7 +368,7 @@ export default function Home() {
                 type="submit"
                 disabled={cargando}
                 className={`rounded-full px-8 py-3.5 font-semibold text-white transition-[transform,background-color] duration-300 ease-(--ease-salida) hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-wait ${
-                  cargando ? "boton-pensando" : "bg-gemini hover:bg-[#3a6ff0]"
+                  cargando ? "boton-pensando" : "boton-gemini"
                 }`}
               >
                 {cargando ? "Analizando…" : "Analizar encaje"}

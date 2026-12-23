@@ -30,14 +30,35 @@ export function Contador({ valor, duracion = 1400 }: { valor: number; duracion?:
   return <>{n}</>;
 }
 
-/** Título que entra palabra por palabra. */
-export function TituloAnimado({ texto, className }: { texto: string; className: string }) {
+/** Título que entra palabra por palabra; la palabra `resaltar` recibe un subrayado que se dibuja. */
+export function TituloAnimado({ texto, resaltar, className }: { texto: string; resaltar?: string; className: string }) {
   return (
     <h1 className={className}>
       {texto.split(" ").map((p, i) => (
         <span key={i}>
-          <span className="palabra" style={{ animationDelay: `${120 + i * 90}ms` }}>
+          <span className="palabra relative" style={{ animationDelay: `${120 + i * 90}ms` }}>
             {p}
+            {p === resaltar && (
+              <svg className="subrayado" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="subrayado-degradado" x1="0" x2="1">
+                    <stop offset="0" stopColor="#34e5c4" />
+                    <stop offset="0.5" stopColor="#7a5cf0" />
+                    <stop offset="1" stopColor="#c9568a" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M2 8C30 4 66 3 98 6"
+                  fill="none"
+                  stroke="url(#subrayado-degradado)"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  pathLength={1}
+                  className="trazo"
+                  style={{ animationDelay: "900ms", animationDuration: "1.2s" }}
+                />
+              </svg>
+            )}
           </span>{" "}
         </span>
       ))}
@@ -70,9 +91,10 @@ export function VistaPrevia() {
 
   return (
     <div className="escena relative py-10" onPointerMove={inclinar} onPointerLeave={soltar} aria-hidden="true">
+      <div className="aurora" />
       <div ref={caja} className="tarjeta-3d relative mx-auto max-w-md">
         <div className="flotar">
-          <div className="borde-gemini rounded-3xl bg-panel p-6 shadow-[0_40px_80px_-30px_rgb(5_6_25/0.9)]">
+          <div className="borde-gemini foco rounded-3xl bg-panel p-6">
             <div className="flex items-center justify-between text-xs">
               <span className="rounded-full border border-borde px-2.5 py-1 font-medium text-tenue">Ejemplo</span>
               <span className="font-mono text-apagado">analisis.json</span>
@@ -111,16 +133,18 @@ export function Nebulosa() {
       <div className="nube nube-1" />
       <div className="nube nube-2" />
       <div className="nube nube-3" />
+      <div className="nube nube-4" />
     </div>
   );
 }
 
 const PASOS = [
   {
+    acento: "#4796e3",
     titulo: "Pegas o subes tu CV",
     texto: "Texto o PDF, junto con la oferta completa. Nada se guarda en un servidor.",
     dibujo: (
-      <svg viewBox="0 0 120 90" className="h-24 w-auto" aria-hidden="true">
+      <svg viewBox="0 0 120 90" className="h-20 w-auto" aria-hidden="true">
         <rect x="30" y="8" width="60" height="74" rx="6" fill="none" stroke="var(--color-borde-fuerte)" />
         {[22, 32, 42, 52, 62].map((y, i) => (
           <path key={y} d={`M40 ${y}H${i % 2 ? 70 : 80}`} stroke="var(--color-tenue)" strokeWidth="2" strokeLinecap="round" pathLength={1} className="trazo-vista" style={{ animationDelay: `${i * 120}ms` }} />
@@ -130,10 +154,11 @@ const PASOS = [
     ),
   },
   {
+    acento: "#7a5cf0",
     titulo: "Gemini busca la evidencia",
     texto: "Lee cada requisito de la oferta y lo contrasta solo con lo que tu CV dice.",
     dibujo: (
-      <svg viewBox="0 0 120 90" className="h-24 w-auto" aria-hidden="true">
+      <svg viewBox="0 0 120 90" className="h-20 w-auto" aria-hidden="true">
         <rect x="30" y="8" width="60" height="74" rx="6" fill="none" stroke="var(--color-borde-fuerte)" />
         {[22, 34, 46, 58, 70].map((y) => (
           <path key={y} d={`M40 ${y}H80`} stroke="var(--color-apagado)" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
@@ -143,10 +168,11 @@ const PASOS = [
     ),
   },
   {
+    acento: "#34e5c4",
     titulo: "Ves el encaje y qué hacer",
     texto: "Puntaje, requisito por requisito, palabras clave para el ATS y pasos concretos.",
     dibujo: (
-      <svg viewBox="0 0 120 90" className="h-24 w-auto" aria-hidden="true">
+      <svg viewBox="0 0 120 90" className="h-20 w-auto" aria-hidden="true">
         {[
           [20, 18, 100, 30, "var(--color-cumple)"],
           [20, 42, 100, 54, "var(--color-cumple)"],
@@ -173,8 +199,12 @@ export function ComoFunciona() {
         {PASOS.map((p, i) => (
           <li key={p.titulo} className="foco revelar relative rounded-2xl border border-borde bg-panel/90 p-6" style={{ animationDelay: `${i * 80}ms` }}>
             <div className="flex items-start justify-between">
-              {p.dibujo}
-              <span className="font-display text-sm text-apagado tabular-nums">{i + 1}</span>
+              <div className="halo grid size-28 place-items-center rounded-2xl" style={{ "--acento": p.acento } as React.CSSProperties}>
+                {p.dibujo}
+              </div>
+              <span className="font-display text-2xl font-semibold tabular-nums" style={{ color: p.acento }}>
+                {i + 1}
+              </span>
             </div>
             <h3 className="mt-6 text-lg font-semibold">{p.titulo}</h3>
             <p className="mt-2 leading-relaxed text-tenue">{p.texto}</p>
@@ -186,6 +216,8 @@ export function ComoFunciona() {
 }
 
 const STACK = ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "Gemini API", "Zod 4", "Vitest", "Playwright", "Canvas 2D", "Vercel"];
+
+const ACENTOS = ["#4796e3", "#7a5cf0", "#34e5c4", "#c9568a"];
 
 const HECHOS = [
   { titulo: "Salida estructurada", texto: "Gemini responde JSON con un esquema generado desde Zod, y la respuesta se valida otra vez antes de mostrarse." },
@@ -212,7 +244,12 @@ export function ComoEstaHecho() {
       <div className="mt-10 grid gap-5 sm:grid-cols-2">
         {HECHOS.map((h, i) => (
           <div key={h.titulo} className="foco revelar relative rounded-2xl border border-borde bg-panel/90 p-6" style={{ animationDelay: `${i * 60}ms` }}>
-            <h3 className="font-semibold">{h.titulo}</h3>
+            <h3 className="flex items-center gap-2.5 font-semibold">
+              <svg viewBox="-8 -8 16 16" className="size-4" aria-hidden="true">
+                <path d="M0 -7Q0.6 -0.6 7 0Q0.6 0.6 0 7Q-0.6 0.6 -7 0Q-0.6 -0.6 0 -7Z" fill={ACENTOS[i]} />
+              </svg>
+              {h.titulo}
+            </h3>
             <p className="mt-2 leading-relaxed text-tenue">{h.texto}</p>
           </div>
         ))}

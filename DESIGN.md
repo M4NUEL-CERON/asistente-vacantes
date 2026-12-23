@@ -2,19 +2,19 @@
 name: Asistente de vacantes
 description: Compara un CV con una oferta y dibuja la constelación entre ambos.
 colors:
-  cielo: "#14163a"
-  cielo-hondo: "#0d0f2b"
-  panel: "#1b1e4a"
+  cielo: "#0c0e2a"
+  cielo-hondo: "#06071a"
+  panel: "#161944"
   borde: "rgb(244 241 255 / 0.12)"
-  luz: "#f4f1ff"
-  tenue: "#b9b6e3"
-  apagado: "#9693c9"
+  luz: "#f6f4ff"
+  tenue: "#c3c0ee"
+  apagado: "#9a97d0"
   gemini: "#2f63e0"
   gemini-hover: "#3a6ff0"
   gemini-claro: "#8fb2ff"
-  cumple: "#5eead4"
-  parcial: "#fbbf77"
-  falta: "#ff8aa6"
+  cumple: "#34e5c4"
+  parcial: "#ffb84d"
+  falta: "#ff6b93"
 typography:
   display:
     fontFamily: "Geist, system-ui, sans-serif"
@@ -271,3 +271,11 @@ Castor and Pollux in Pale Gemini lines with twinkling `luz` sparkle stars: each 
 - **Cursor light (`.foco`):** every panel gets a soft inner radial light and a brighter 1px border arc that follow the pointer.
 - **Sections:** "Tres pasos, menos de un minuto" (three cards with small looping line drawings) and "Cómo está hecho" (a mono stack marquee with masked edges, paused on hover, plus four true engineering facts). Headings and cards reveal with scroll-driven `view()` animations and stay visible where they are unsupported.
 - **Shadows:** the floating card and its callouts are the only elements with a shadow (deep navy, large blur, offset down), because they are the only things in 3D space.
+
+## Color with life (v3)
+- **Ground** is near-black navy (`cielo-hondo` #06071a). The four nebula clouds are saturated: Gemini blue 42%, violet 38%, rose 30%, teal 14%. Darkness is what lets the color read.
+- **Aurora:** a rotating conic of blue, violet, rose and teal, blurred 80px at 70%, sits behind the hero card and spills past its edges. It is the page's single light source.
+- **Surfaces:** every `.foco` panel is lighter at the top (white 5% fading by 45%), has a 1px inner top highlight, and casts a soft drop shadow.
+- **Primary action:** the Gemini gradient fill (#3566e8 → #7a5cf0 → #b04a7c, each stop at least 4.5:1 with white) on "Analizar mi CV" and "Analizar encaje"; hover brightens it.
+- **Title accent:** a hand-drawn underline in teal → violet → rose draws under «encaja» 0.9s after load.
+- **Step accents:** blue, violet and teal, each as a halo tile behind its drawing plus a colored numeral. The engineering facts carry sparkle markers in blue, violet, teal and rose.
