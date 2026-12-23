@@ -196,6 +196,13 @@ a {
   pointer-events: none;
 }
 
+/* La consola del formulario recibe una aurora más tenue y ancha. */
+.aurora-consola {
+  inset: 10% 15%;
+  opacity: 0.35;
+  filter: blur(100px);
+}
+
 /* Subrayado que se dibuja bajo la palabra clave del título. */
 .subrayado {
   position: absolute;
@@ -345,6 +352,94 @@ a {
   animation-play-state: paused;
 }
 
+/* ---------- Mini interfaces de «Cómo funciona» ---------- */
+.halo-suave {
+  background:
+    radial-gradient(120% 90% at 20% 0%, color-mix(in oklab, var(--acento) 28%, transparent), transparent 70%),
+    rgb(6 7 26 / 0.35);
+  border: 1px solid color-mix(in oklab, var(--acento) 30%, transparent);
+}
+
+@keyframes cargar {
+  0% { width: 0; }
+  70%, 100% { width: 100%; }
+}
+
+.carga {
+  animation: cargar 3.6s var(--ease-salida) infinite;
+}
+
+@keyframes resaltar {
+  0%, 8% { background: transparent; }
+  14%, 70% { background: rgb(122 92 240 / 0.35); box-shadow: 0 0 0 1px rgb(122 92 240 / 0.6); }
+  85%, 100% { background: transparent; box-shadow: none; }
+}
+
+.resaltar {
+  background: transparent;
+  color: inherit;
+  animation: resaltar 5s ease-in-out infinite both;
+}
+
+@keyframes haz {
+  0% { transform: translateY(-100%); opacity: 0; }
+  10%, 80% { opacity: 1; }
+  100% { transform: translateY(420%); opacity: 0; }
+}
+
+.haz {
+  background: linear-gradient(180deg, transparent, rgb(122 92 240 / 0.25) 70%, rgb(143 178 255 / 0.7) 98%, transparent);
+  animation: haz 3.2s ease-in-out infinite;
+}
+
+@keyframes fila-bucle {
+  0% { opacity: 0; transform: translateX(-6px); }
+  12%, 82% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+
+.fila-bucle {
+  animation: fila-bucle 4.5s var(--ease-salida) infinite both;
+}
+
+/* Riel que une los pasos: línea en degradado y una luz que la recorre. */
+.riel-linea {
+  left: calc(1.5rem + 22px);
+  width: calc((200% + 2.5rem) / 3);
+  background: linear-gradient(90deg, #4796e3, #7a5cf0, #34e5c4);
+  opacity: 0.6;
+}
+
+@keyframes recorrer-riel {
+  from { left: calc(1.5rem + 22px); opacity: 0; }
+  10%, 90% { opacity: 1; }
+  to { left: calc(1.5rem + 22px + (200% + 2.5rem) / 3); opacity: 0; }
+}
+
+.riel-luz {
+  background: #f6f4ff;
+  box-shadow: 0 0 14px 4px rgb(143 178 255 / 0.8);
+  animation: recorrer-riel 3.5s ease-in-out infinite;
+}
+
+/* Ruta punteada del diagrama de arquitectura, en movimiento. */
+@keyframes avanzar {
+  to { stroke-dashoffset: -40; }
+}
+
+.ruta {
+  animation: avanzar 2s linear infinite;
+}
+
+/* Logos del stack: blanco uniforme, color de marca al pasar el cursor. */
+.logo {
+  transition: color 0.3s var(--ease-salida);
+}
+
+.logo:hover {
+  color: var(--marca);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -368,6 +463,12 @@ a {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+
+  /* Las mini interfaces quedan en su estado final, sin bucles. */
+  .carga { animation: none; width: 100%; }
+  .resaltar { animation: none; background: rgb(122 92 240 / 0.35); }
+  .fila-bucle, .ruta, .revelar { animation: none; }
+  .haz, .riel-luz { display: none; }
 
   /* Sin bucle, la constelación del cargador queda dibujada y quieta. */
   .trazo-bucle {

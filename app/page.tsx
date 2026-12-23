@@ -87,6 +87,32 @@ function Medidor({ largo }: { largo: number }) {
 const campo =
   "max-md:h-52 w-full resize-y rounded-xl border border-borde bg-cielo-hondo/60 p-4 text-[15px] leading-relaxed text-luz placeholder:text-apagado transition-colors hover:border-luz/25 focus:border-gemini-claro/70 focus:outline-none";
 
+/** Indicador «1 Tu CV · 2 La oferta · 3 Analizar» que se enciende a medida que se completa. */
+function Progreso({ pasos }: { pasos: [string, boolean][] }) {
+  const todos: [string, boolean][] = [...pasos, ["Analizar", pasos.every(([, l]) => l)]];
+  return (
+    <ol className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 px-2 text-sm" aria-label="Progreso">
+      {todos.map(([t, listo], i) => (
+        <li key={t} className="flex items-center gap-3">
+          {i > 0 && <span className={`h-px w-6 transition-colors duration-500 sm:w-10 ${listo ? "bg-cumple/70" : "bg-luz/15"}`} aria-hidden="true" />}
+          <span className={`flex items-center gap-2 transition-colors duration-500 ${listo ? "text-luz" : "text-apagado"}`}>
+            <span
+              className={`grid size-6 place-items-center rounded-full border font-display text-[11px] font-semibold transition-colors duration-500 ${
+                listo ? "border-cumple bg-cumple/15 text-cumple" : "border-luz/20"
+              }`}
+              aria-hidden="true"
+            >
+              {listo ? "✓" : i + 1}
+            </span>
+            {t}
+            <span className="sr-only">{listo ? "(listo)" : "(pendiente)"}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 const panel = "foco relative rounded-2xl border border-borde bg-panel/90";
 
 export default function Home() {
@@ -264,7 +290,16 @@ export default function Home() {
           <p className="revelar mt-3 max-w-2xl text-tenue">Pega o sube tu CV, pega la oferta y dale a analizar.</p>
         </section>
 
-        <form onSubmit={analizar} className="mt-10 grid gap-5 md:grid-cols-2">
+        <div className="relative mt-10">
+          <div className="aurora aurora-consola" aria-hidden="true" />
+          <div className="borde-gemini rounded-3xl bg-cielo-hondo/75 p-3 sm:p-5">
+            <Progreso
+              pasos={[
+                ["Tu CV", modo === "pdf" ? !!pdf : largoCv >= 50],
+                ["La oferta", largoOferta >= 50],
+              ]}
+            />
+        <form onSubmit={analizar} className="grid gap-4 md:grid-cols-2">
           <div id="panel-cv" className={`flex flex-col gap-3 p-5 ${panel} ${cargando ? "pensando" : ""}`}>
             <div className="flex items-center justify-between gap-3">
               <span className="text-sm font-medium" id="titulo-cv">
@@ -389,6 +424,8 @@ export default function Home() {
             )}
           </div>
         </form>
+          </div>
+        </div>
 
         {cargando && (
           <section ref={estadoRef} id="espera" role="status" className="surgir mt-14 scroll-mt-8 flex flex-col items-center gap-4 text-center">

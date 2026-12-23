@@ -279,3 +279,11 @@ Castor and Pollux in Pale Gemini lines with twinkling `luz` sparkle stars: each 
 - **Primary action:** the Gemini gradient fill (#3566e8 → #7a5cf0 → #b04a7c, each stop at least 4.5:1 with white) on "Analizar mi CV" and "Analizar encaje"; hover brightens it.
 - **Title accent:** a hand-drawn underline in teal → violet → rose draws under «encaja» 0.9s after load.
 - **Step accents:** blue, violet and teal, each as a halo tile behind its drawing plus a colored numeral. The engineering facts carry sparkle markers in blue, violet, teal and rose.
+
+## Sections that show, not tell (v4)
+- **Cómo funciona:** each step holds a live mini interface in the hero card's language, inside a tile tinted with its accent: a PDF uploading with a progress bar, an offer whose keywords light up one by one under a scanning beam, and a score card with three state rows. On desktop a constellation rail joins the three numbered nodes and a light travels along it.
+- **Cómo está hecho:** a bento grid. Wide cell: an architecture diagram (browser → Next.js API → Zod → Gemini → Zod → result) with dashed flow and three data pulses; on mobile it becomes a numbered vertical list. Then the model fallback with the real model names, the real test counts, the real Zod schema snippet, and the privacy facts.
+- **Stack marquee:** official logos from simple-icons (CC0) in uniform `tenue`; each turns its brand color on hover. Black brand marks (Next.js, Vercel) hover to white.
+- **Analiza tu CV:** the form lives in a console with the Gemini gradient border and a faint, wide aurora behind it. A progress row (Tu CV → La oferta → Analizar) turns teal with a check as each part is ready.
+- Every loop (upload bar, keyword highlight, beam, rows, rail light, dashed flow, scroll reveal) stops under reduced motion and holds its final state.
+
