@@ -44,3 +44,16 @@ ${oferta}
 ${cv}
 </cv>`;
 }
+
+/** Prueba los modelos en orden y pasa al siguiente solo si el actual está saturado (503) o sin cuota (429). */
+export async function conRespaldo<T>(modelos: string[], llamar: (modelo: string) => Promise<T>): Promise<T> {
+  for (const [i, modelo] of modelos.entries()) {
+    try {
+      return await llamar(modelo.trim());
+    } catch (error) {
+      const status = (error as { status?: number }).status;
+      if (i === modelos.length - 1 || (status !== 503 && status !== 429)) throw error;
+    }
+  }
+  throw new Error("No hay modelos configurados.");
+}

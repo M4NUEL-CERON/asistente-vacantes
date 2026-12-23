@@ -1,5 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
-import { crearPrompt, resultadoJsonSchema, resultadoSchema, solicitudSchema } from "@/lib/analisis";
+import { conRespaldo, crearPrompt, resultadoJsonSchema, resultadoSchema, solicitudSchema } from "@/lib/analisis";
 
 export async function POST(request: Request) {
   const cuerpo = await request.json().catch(() => null);
@@ -14,13 +14,17 @@ export async function POST(request: Request) {
     return Response.json({ error: "Falta GEMINI_API_KEY en el servidor." }, { status: 500 });
   }
 
+  const ai = new GoogleGenAI({ apiKey });
+  const modelos = (process.env.GEMINI_MODEL || "gemini-3.5-flash,gemini-3.7-flash,gemini-3.8-flash").split(",");
+
   try {
-    const ai = new GoogleGenAI({ apiKey });
-    const respuesta = await ai.models.generateContent({
-      model: process.env.GEMINI_MODEL ?? "gemini-flash-latest",
-      contents: crearPrompt(solicitud.data),
-      config: { responseMimeType: "application/json", responseJsonSchema: resultadoJsonSchema },
-    });
+    const respuesta = await conRespaldo(modelos, (model) =>
+      ai.models.generateContent({
+        model,
+        contents: crearPrompt(solicitud.data),
+        config: { responseMimeType: "application/json", responseJsonSchema: resultadoJsonSchema },
+      }),
+    );
     const resultado = resultadoSchema.safeParse(JSON.parse(respuesta.text ?? ""));
     if (!resultado.success) {
       return Response.json({ error: "La IA devolvió un formato inesperado. Inténtalo otra vez." }, { status: 502 });

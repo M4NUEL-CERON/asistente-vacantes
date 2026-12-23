@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { crearPrompt, resultadoJsonSchema, resultadoSchema, solicitudSchema } from "./analisis";
+import { conRespaldo, crearPrompt, resultadoJsonSchema, resultadoSchema, solicitudSchema } from "./analisis";
 
 const texto = (s: string) => s.repeat(20);
 
@@ -33,5 +33,31 @@ describe("crearPrompt", () => {
     expect(p).toContain("Oferta con Kafka");
     expect(p).toContain("CV con Spring Boot");
     expect(p).toContain("Nunca supongas experiencia");
+  });
+});
+
+describe("conRespaldo", () => {
+  const saturado = Object.assign(new Error("high demand"), { status: 503 });
+
+  it("pasa al siguiente modelo si el primero está saturado", async () => {
+    const usados: string[] = [];
+    const r = await conRespaldo(["a", " b"], async (m) => {
+      usados.push(m);
+      if (m === "a") throw saturado;
+      return `respuesta de ${m}`;
+    });
+    expect(r).toBe("respuesta de b");
+    expect(usados).toEqual(["a", "b"]);
+  });
+
+  it("no reintenta con otros errores (por ejemplo, clave inválida)", async () => {
+    const invalida = Object.assign(new Error("bad key"), { status: 400 });
+    let llamadas = 0;
+    await expect(conRespaldo(["a", "b"], async () => { llamadas++; throw invalida; })).rejects.toBe(invalida);
+    expect(llamadas).toBe(1);
+  });
+
+  it("lanza el error del último modelo si todos están saturados", async () => {
+    await expect(conRespaldo(["a", "b"], async () => { throw saturado; })).rejects.toBe(saturado);
   });
 });
