@@ -5,6 +5,7 @@ import type { Resultado } from "@/lib/analisis";
 import { MAX_TEXTO } from "@/lib/limites";
 import { Cielo } from "./cielo";
 import { CargandoConstelacion, COLOR, Constelacion, MarcaGemini } from "./constelacion";
+import { ComoEstaHecho, ComoFunciona, Contador, Nebulosa, TituloAnimado, useLuzCursor, VistaPrevia } from "./portada";
 
 const CLAVE_CV = "asistente-vacantes:cv";
 const MAX_PDF = 3 * 1024 * 1024;
@@ -51,24 +52,6 @@ Requisitos:
 
 Deseable: experiencia en fintech e inglés intermedio.`;
 
-/** El puntaje sube de 0 a su valor con una curva que frena al final. */
-function Contador({ valor }: { valor: number }) {
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const inicio = performance.now();
-    let id = 0;
-    const paso = (t: number) => {
-      const p = quieto ? 1 : Math.min((t - inicio) / 1400, 1);
-      setN(Math.round(valor * (1 - (1 - p) ** 4)));
-      if (p < 1) id = requestAnimationFrame(paso);
-    };
-    id = requestAnimationFrame(paso);
-    return () => cancelAnimationFrame(id);
-  }, [valor]);
-  return <>{n}</>;
-}
-
 function veredicto(p: number) {
   if (p >= 75) return "Encaje alto";
   if (p >= 50) return "Encaje medio";
@@ -104,7 +87,7 @@ function Medidor({ largo }: { largo: number }) {
 const campo =
   "max-md:h-52 w-full resize-y rounded-xl border border-borde bg-cielo-hondo/60 p-4 text-[15px] leading-relaxed text-luz placeholder:text-apagado transition-colors hover:border-luz/25 focus:border-gemini-claro/70 focus:outline-none";
 
-const panel = "rounded-2xl border border-borde bg-panel/90";
+const panel = "foco relative rounded-2xl border border-borde bg-panel/90";
 
 export default function Home() {
   const cvRef = useRef<HTMLTextAreaElement>(null);
@@ -120,6 +103,8 @@ export default function Home() {
   const [error, setError] = useState("");
   const [resultado, setResultado] = useState<Resultado | null>(null);
   const [activo, setActivo] = useState<number | null>(null);
+
+  useLuzCursor();
 
   // El CV se guarda solo en este navegador para no pegarlo cada vez.
   useEffect(() => {
@@ -211,6 +196,7 @@ export default function Home() {
 
   return (
     <div className="flex min-h-full flex-col">
+      <Nebulosa />
       <Cielo analizando={cargando} />
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
         <p className="flex items-center gap-2.5 font-semibold tracking-tight">
@@ -221,6 +207,11 @@ export default function Home() {
           </svg>
           Asistente de vacantes
         </p>
+        <nav aria-label="Secciones" className="hidden items-center gap-7 text-sm text-tenue md:flex">
+          <a href="#como-funciona" className="transition-colors hover:text-luz">Cómo funciona</a>
+          <a href="#ingenieria" className="transition-colors hover:text-luz">Cómo está hecho</a>
+          <a href="#analizar" className="transition-colors hover:text-luz">Analizar</a>
+        </nav>
         <p className="flex items-center gap-2 text-sm text-tenue">
           <span>
             Con<span className="hidden sm:inline"> tecnología de</span>
@@ -231,17 +222,48 @@ export default function Home() {
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-20 sm:px-8">
-        <section className="pt-10 pb-10 sm:pt-16">
-          <h1 className="max-w-3xl text-4xl font-semibold lg:max-w-none tracking-[-0.03em] text-balance sm:text-5xl">
-            ¿Cuánto encaja tu CV con la vacante?
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg text-pretty text-tenue">
-            La IA lee la oferta, busca evidencia de cada requisito en tu CV y te dice qué te falta y qué palabras usar. Nunca
-            supone experiencia que no escribiste.
-          </p>
+        <section className="grid items-center gap-6 pt-8 pb-16 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[1.05fr_1fr] lg:pt-0">
+          <div>
+            <TituloAnimado
+              texto="¿Cuánto encaja tu CV con la vacante?"
+              className="font-display text-[clamp(2.4rem,5.4vw,4.6rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-balance"
+            />
+            <p className="entrar mt-6 max-w-xl text-lg leading-relaxed text-pretty text-tenue" style={{ animationDelay: "650ms" }}>
+              La IA lee la oferta, busca evidencia de cada requisito en tu CV y te dice qué te falta y qué palabras usar. Nunca
+              supone experiencia que no escribiste.
+            </p>
+            <div className="entrar mt-9 flex flex-wrap items-center gap-3" style={{ animationDelay: "800ms" }}>
+              <a
+                href="#analizar"
+                className="rounded-full bg-gemini px-7 py-3.5 font-semibold text-white transition-[transform,background-color] duration-300 ease-(--ease-salida) hover:-translate-y-0.5 hover:bg-[#3a6ff0]"
+              >
+                Analizar mi CV
+              </a>
+              <button
+                type="button"
+                onClick={probarEjemplo}
+                disabled={cargando}
+                className="rounded-full border border-luz/20 px-6 py-3.5 font-medium text-luz transition-colors hover:border-gemini-claro/70 disabled:opacity-50"
+              >
+                Ver un ejemplo en vivo
+              </button>
+            </div>
+            <p className="entrar mt-6 text-sm text-apagado" style={{ animationDelay: "950ms" }}>
+              Gratis · Sin registro · No guarda tus datos
+            </p>
+          </div>
+          <VistaPrevia />
         </section>
 
-        <form onSubmit={analizar} className="grid gap-5 md:grid-cols-2">
+        <ComoFunciona />
+        <ComoEstaHecho />
+
+        <section id="analizar" className="scroll-mt-10 pt-24">
+          <h2 className="revelar font-display text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">Analiza tu CV</h2>
+          <p className="revelar mt-3 max-w-2xl text-tenue">Pega o sube tu CV, pega la oferta y dale a analizar.</p>
+        </section>
+
+        <form onSubmit={analizar} className="mt-10 grid gap-5 md:grid-cols-2">
           <div id="panel-cv" className={`flex flex-col gap-3 p-5 ${panel} ${cargando ? "pensando" : ""}`}>
             <div className="flex items-center justify-between gap-3">
               <span className="text-sm font-medium" id="titulo-cv">
@@ -382,7 +404,7 @@ export default function Home() {
               <div className={`flex flex-col gap-6 p-6 ${panel}`}>
                 <div>
                   <p className="flex items-baseline gap-2">
-                    <span className="text-7xl font-semibold tracking-[-0.04em] tabular-nums" aria-hidden="true">
+                    <span className="font-display text-7xl font-semibold tracking-[-0.04em] tabular-nums" aria-hidden="true">
                       <Contador valor={resultado.puntaje} />
                     </span>
                     <span className="sr-only">Puntaje: {resultado.puntaje} de 100.</span>

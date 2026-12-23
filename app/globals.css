@@ -15,6 +15,8 @@
   --color-falta: #ff8aa6;
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-unbounded), var(--font-geist-sans), sans-serif;
+  --color-borde-fuerte: rgb(244 241 255 / 0.28);
   --ease-salida: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -138,7 +140,177 @@ a {
   animation: titilar 2.4s ease-in-out infinite;
 }
 
+/* ---------- Landing ---------- */
+
+/* Entrada palabra por palabra del título y del texto de la portada. */
+.entrar {
+  animation: surgir 0.9s var(--ease-salida) both;
+}
+
+.palabra {
+  display: inline-block;
+  animation: surgir 0.9s var(--ease-salida) both;
+}
+
+/* Aparece al entrar en pantalla; sin soporte de scroll-driven animations queda visible. */
+@supports (animation-timeline: view()) {
+  .revelar {
+    animation: surgir linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 28%;
+  }
+}
+
+/* Luz que sigue al cursor: brillo suave dentro y el borde encendido cerca del puntero. */
+.foco {
+  background-image: radial-gradient(420px circle at var(--mx, -999px) var(--my, -999px), rgb(143 178 255 / 0.07), transparent 45%);
+}
+
+.foco::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), rgb(143 178 255 / 0.6), transparent 70%);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Nebulosa: nubes de los colores de Gemini derivando detrás de las estrellas. */
+@keyframes derivar {
+  50% { transform: translate3d(6vw, 4vh, 0) scale(1.12); }
+}
+
+.nube {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  animation: derivar 38s ease-in-out infinite;
+}
+
+.nube-1 { left: -20vmax; top: -25vmax; background: radial-gradient(closest-side, rgb(71 150 227 / 0.22), transparent); }
+.nube-2 { right: -25vmax; top: 10vh; background: radial-gradient(closest-side, rgb(145 119 199 / 0.2), transparent); animation-delay: -12s; animation-duration: 46s; }
+.nube-3 { left: 20vw; bottom: -40vmax; background: radial-gradient(closest-side, rgb(202 102 115 / 0.13), transparent); animation-delay: -24s; animation-duration: 52s; }
+
+/* Vista previa en 3D. */
+.escena {
+  perspective: 1400px;
+}
+
+.tarjeta-3d {
+  --rx: 6deg;
+  --ry: -8deg;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.6s var(--ease-salida);
+}
+
+@keyframes flotar {
+  50% { transform: translate3d(0, -10px, 0); }
+}
+
+.flotar {
+  transform-style: preserve-3d;
+  animation: flotar 7s ease-in-out infinite;
+}
+
+.capa {
+  position: absolute;
+  box-shadow: 0 18px 40px -18px rgb(5 6 25 / 0.9);
+}
+
+/* Solo sobre zonas vacías de la tarjeta: nunca tapan el puntaje ni una etiqueta. */
+.capa-1 { right: -2.25rem; bottom: 2.4rem; transform: translateZ(70px); }
+.capa-2 { right: 2rem; top: -1.1rem; transform: translateZ(95px); }
+
+@media (max-width: 640px) {
+  .capa { display: none; }
+}
+.capa-3 { left: 1.5rem; bottom: -1.4rem; transform: translateZ(55px); }
+
+/* Borde con el degradado de Gemini, quieto: marca la tarjeta como salida de la IA. */
+.borde-gemini {
+  position: relative;
+}
+
+.borde-gemini::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #4796e3, #9177c7 50%, #ca6673);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Dibujos de «Cómo funciona». */
+@keyframes dibujar-sostener {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  30%, 88% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+.trazo-vista {
+  stroke-dasharray: 1;
+  animation: dibujar-sostener 5s var(--ease-salida) infinite both;
+}
+
+@keyframes subir {
+  0%, 100% { transform: translateY(3px); opacity: 0.5; }
+  50% { transform: translateY(-3px); opacity: 1; }
+}
+
+.subir {
+  animation: subir 2.2s ease-in-out infinite;
+}
+
+@keyframes escanear {
+  0% { transform: translateY(6px); opacity: 0; }
+  15%, 85% { opacity: 1; }
+  100% { transform: translateY(82px); opacity: 0; }
+}
+
+.escanear {
+  animation: escanear 2.6s ease-in-out infinite;
+}
+
+/* Desfile del stack con los bordes desvanecidos. */
+.carril {
+  mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+@keyframes desfilar {
+  to { transform: translateX(-50%); }
+}
+
+.desfile {
+  animation: desfilar 32s linear infinite;
+}
+
+.carril:hover .desfile {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .desfile {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+  }
+
+  .desfile li[aria-hidden="true"] {
+    display: none;
+  }
+
   *,
   *::before,
   *::after {

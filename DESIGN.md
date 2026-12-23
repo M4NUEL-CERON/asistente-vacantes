@@ -263,3 +263,11 @@ Castor and Pollux in Pale Gemini lines with twinkling `luz` sparkle stars: each 
 - **Don't** use teal, amber or rose for decoration or for anything other than requirement state (and rose for errors).
 - **Don't** add a second filled button; secondary actions are underlined text.
 - **Don't** lift the uppercase tracked diagram labels into headings or eyebrows elsewhere.
+
+## Landing (portada y secciones)
+- **Display:** Unbounded (`--font-display`) for the h1, section headings, and score digits; Geist stays for UI and body. This settles the open lettering decision for display.
+- **Hero:** two columns. Left: the question as a word-by-word entrance (90ms stagger), lede, primary "Analizar mi CV" (anchor to `#analizar`), outline "Ver un ejemplo en vivo", and the truthful line "Gratis · Sin registro · No guarda tus datos". Right: a sample result card labeled "Ejemplo" floating in 3D (perspective 1400px, tilts up to 16°/12° with the pointer, idle float 7s). Its border is the static Gemini gradient (the card is AI output), and three callouts sit at different `translateZ` depths, only over empty zones of the card. The card replays every 8s.
+- **Nebula:** three huge radial clouds in Gemini blue (22%), violet (20%) and rose (13%) drift over 38 to 52s behind the canvas sky (`-z-20`, canvas `-z-10`).
+- **Cursor light (`.foco`):** every panel gets a soft inner radial light and a brighter 1px border arc that follow the pointer.
+- **Sections:** "Tres pasos, menos de un minuto" (three cards with small looping line drawings) and "Cómo está hecho" (a mono stack marquee with masked edges, paused on hover, plus four true engineering facts). Headings and cards reveal with scroll-driven `view()` animations and stay visible where they are unsupported.
+- **Shadows:** the floating card and its callouts are the only elements with a shadow (deep navy, large blur, offset down), because they are the only things in 3D space.
