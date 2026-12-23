@@ -1,5 +1,7 @@
 # Asistente de vacantes
 
+**Demo:** https://asistente-vacantes.vercel.app
+
 Pegas tu CV y una oferta de trabajo, y la IA te dice:
 
 - **Cuánto encajas** (0–100) y por qué.
