@@ -20,7 +20,7 @@ test("analiza el encaje y muestra los requisitos", async ({ page }) => {
   await page.getByLabel("La oferta de trabajo").fill("Buscamos Full Stack con Java 17, Spring Boot y GCP Cloud Run. ".repeat(2));
   await page.getByRole("button", { name: "Analizar encaje" }).click();
 
-  await expect(page.getByText("72")).toBeVisible();
+  await expect(page.getByText("72", { exact: true })).toBeVisible();
   await expect(page.getByRole("cell", { name: "GCP Cloud Run" })).toBeVisible();
   await expect(page.getByText("Falta", { exact: true })).toBeVisible();
 });
@@ -49,7 +49,21 @@ test("envía el CV en PDF", async ({ page }) => {
   await page.getByLabel("La oferta de trabajo").fill("Buscamos Full Stack con Java 17, Spring Boot y GCP Cloud Run. ".repeat(2));
   await page.getByRole("button", { name: "Analizar encaje" }).click();
 
-  await expect(page.getByText("72")).toBeVisible();
+  await expect(page.getByText("72", { exact: true })).toBeVisible();
   expect(cuerpo.cvPdf).toMatch(/^JVBER/);
   expect(cuerpo.cv).toBeUndefined();
+});
+
+test("prueba con el ejemplo ficticio en un clic", async ({ page }) => {
+  let cuerpo: Record<string, string> = {};
+  await page.route("**/api/analizar", (route) => {
+    cuerpo = route.request().postDataJSON();
+    return route.fulfill({ json: resultado });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Probar con un ejemplo" }).click();
+
+  await expect(page.getByText("72", { exact: true })).toBeVisible();
+  expect(cuerpo.cv).toContain("persona ficticia");
+  expect(await page.evaluate(() => localStorage.getItem("asistente-vacantes:cv"))).toBeNull();
 });

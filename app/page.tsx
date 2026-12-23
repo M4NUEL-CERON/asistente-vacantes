@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Resultado } from "@/lib/analisis";
 import { MAX_TEXTO } from "@/lib/limites";
+import { Cielo } from "./cielo";
 import { CargandoConstelacion, COLOR, Constelacion, MarcaGemini } from "./constelacion";
 
 const CLAVE_CV = "asistente-vacantes:cv";
@@ -24,6 +25,49 @@ const ENLACES = [
   { texto: "LinkedIn", href: "https://www.linkedin.com/in/manuel-cer%C3%B3n-564b52304/" },
   { texto: "Código de esta app", href: "https://github.com/M4NUEL-CERON/asistente-vacantes" },
 ];
+
+// Ejemplo ficticio para que cualquiera pruebe la app con un clic.
+const EJEMPLO_CV = `Valentina Ruiz (CV de ejemplo, persona ficticia)
+Desarrolladora Backend Semi-Senior, 3 años de experiencia.
+
+Experiencia
+Fintech Andina (2023–2025): APIs REST con Java 17 y Spring Boot. Migré un monolito a 6 microservicios. PostgreSQL y Redis. Pruebas con JUnit y Testcontainers. Despliegues con Docker y GitHub Actions.
+Nube Digital (2022–2023): integraciones con pasarelas de pago en Node.js y Express. Colas con RabbitMQ.
+
+Habilidades: Java, Spring Boot, Node.js, PostgreSQL, Redis, Docker, RabbitMQ, Git, Scrum.
+Educación: Ingeniería de Sistemas.`;
+
+const EJEMPLO_OFERTA = `Desarrollador Backend Java Semi-Senior (oferta de ejemplo), remoto LATAM.
+Buscamos a alguien para nuestro equipo de pagos.
+
+Requisitos:
+- 3 años o más con Java 17 y Spring Boot.
+- Diseño de microservicios y APIs REST.
+- Mensajería con Kafka.
+- PostgreSQL.
+- Docker y Kubernetes.
+- Experiencia en AWS (ECS, SQS).
+- Pruebas automatizadas.
+
+Deseable: experiencia en fintech e inglés intermedio.`;
+
+/** El puntaje sube de 0 a su valor con una curva que frena al final. */
+function Contador({ valor }: { valor: number }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const inicio = performance.now();
+    let id = 0;
+    const paso = (t: number) => {
+      const p = quieto ? 1 : Math.min((t - inicio) / 1400, 1);
+      setN(Math.round(valor * (1 - (1 - p) ** 4)));
+      if (p < 1) id = requestAnimationFrame(paso);
+    };
+    id = requestAnimationFrame(paso);
+    return () => cancelAnimationFrame(id);
+  }, [valor]);
+  return <>{n}</>;
+}
 
 function veredicto(p: number) {
   if (p >= 75) return "Encaje alto";
@@ -60,10 +104,11 @@ function Medidor({ largo }: { largo: number }) {
 const campo =
   "max-md:h-52 w-full resize-y rounded-xl border border-borde bg-cielo-hondo/60 p-4 text-[15px] leading-relaxed text-luz placeholder:text-apagado transition-colors hover:border-luz/25 focus:border-gemini-claro/70 focus:outline-none";
 
-const panel = "rounded-2xl border border-borde bg-panel/70";
+const panel = "rounded-2xl border border-borde bg-panel/90";
 
 export default function Home() {
   const cvRef = useRef<HTMLTextAreaElement>(null);
+  const ofertaRef = useRef<HTMLTextAreaElement>(null);
   const estadoRef = useRef<HTMLElement>(null);
   const resultadoRef = useRef<HTMLElement>(null);
   const [modo, setModo] = useState<"texto" | "pdf">("texto");
@@ -118,22 +163,33 @@ export default function Home() {
     e.preventDefault();
     const datosForm = new FormData(e.currentTarget);
     const oferta = String(datosForm.get("oferta"));
-    setError("");
-    if (modo === "pdf" && !pdf) return setError("Sube tu CV en PDF o cambia a «Pegar texto».");
+    if (modo === "pdf") {
+      if (!pdf) return setError("Sube tu CV en PDF o cambia a «Pegar texto».");
+      return enviar(async () => ({ cvPdf: await leerBase64(pdf), oferta }));
+    }
+    const cv = String(datosForm.get("cv"));
+    localStorage.setItem(CLAVE_CV, cv);
+    return enviar(async () => ({ cv, oferta }));
+  }
 
+  function probarEjemplo() {
+    setModo("texto");
+    if (cvRef.current) cvRef.current.value = EJEMPLO_CV;
+    if (ofertaRef.current) ofertaRef.current.value = EJEMPLO_OFERTA;
+    setLargoCv(EJEMPLO_CV.length);
+    setLargoOferta(EJEMPLO_OFERTA.length);
+    // El ejemplo no se guarda en localStorage: el CV guardado del visitante sigue intacto.
+    return enviar(async () => ({ cv: EJEMPLO_CV, oferta: EJEMPLO_OFERTA }));
+  }
+
+  async function enviar(armarCuerpo: () => Promise<Record<string, string>>) {
+    setError("");
     setCargando(true);
     setPaso(0);
     setResultado(null);
     setActivo(null);
     try {
-      let cuerpo: Record<string, string>;
-      if (modo === "pdf" && pdf) {
-        cuerpo = { cvPdf: await leerBase64(pdf), oferta };
-      } else {
-        const cv = String(datosForm.get("cv"));
-        localStorage.setItem(CLAVE_CV, cv);
-        cuerpo = { cv, oferta };
-      }
+      const cuerpo = await armarCuerpo();
       const res = await fetch("/api/analizar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -155,6 +211,7 @@ export default function Home() {
 
   return (
     <div className="flex min-h-full flex-col">
+      <Cielo analizando={cargando} />
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
         <p className="flex items-center gap-2.5 font-semibold tracking-tight">
           <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true">
@@ -185,7 +242,7 @@ export default function Home() {
         </section>
 
         <form onSubmit={analizar} className="grid gap-5 md:grid-cols-2">
-          <div className={`flex flex-col gap-3 p-5 ${panel}`}>
+          <div id="panel-cv" className={`flex flex-col gap-3 p-5 ${panel} ${cargando ? "pensando" : ""}`}>
             <div className="flex items-center justify-between gap-3">
               <span className="text-sm font-medium" id="titulo-cv">
                 Tu CV
@@ -264,12 +321,13 @@ export default function Home() {
               ))}
           </div>
 
-          <div className={`flex flex-col gap-3 p-5 ${panel}`}>
+          <div id="panel-oferta" className={`flex flex-col gap-3 p-5 ${panel} ${cargando ? "pensando" : ""}`}>
             <label htmlFor="oferta" className="py-1.5 text-sm font-medium">
               La oferta de trabajo
             </label>
             <textarea
               id="oferta"
+              ref={ofertaRef}
               name="oferta"
               rows={13}
               required
@@ -282,13 +340,25 @@ export default function Home() {
           </div>
 
           <div className="flex flex-col items-center gap-3 pt-2 md:col-span-2">
-            <button
-              type="submit"
-              disabled={cargando}
-              className="rounded-full bg-gemini px-8 py-3.5 font-semibold text-white transition-[transform,background-color] duration-300 ease-(--ease-salida) hover:-translate-y-0.5 hover:bg-[#3a6ff0] active:translate-y-0 disabled:cursor-wait disabled:opacity-70"
-            >
-              {cargando ? "Analizando…" : "Analizar encaje"}
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="submit"
+                disabled={cargando}
+                className={`rounded-full px-8 py-3.5 font-semibold text-white transition-[transform,background-color] duration-300 ease-(--ease-salida) hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-wait ${
+                  cargando ? "boton-pensando" : "bg-gemini hover:bg-[#3a6ff0]"
+                }`}
+              >
+                {cargando ? "Analizando…" : "Analizar encaje"}
+              </button>
+              <button
+                type="button"
+                onClick={probarEjemplo}
+                disabled={cargando}
+                className="rounded-full border border-luz/20 px-6 py-3.5 font-medium text-luz transition-colors hover:border-gemini-claro/70 hover:text-white disabled:opacity-50"
+              >
+                Probar con un ejemplo
+              </button>
+            </div>
             {error && (
               <p role="alert" className="text-sm text-falta">
                 {error}
@@ -298,7 +368,7 @@ export default function Home() {
         </form>
 
         {cargando && (
-          <section ref={estadoRef} role="status" className="surgir mt-14 scroll-mt-8 flex flex-col items-center gap-4 text-center">
+          <section ref={estadoRef} id="espera" role="status" className="surgir mt-14 scroll-mt-8 flex flex-col items-center gap-4 text-center">
             <CargandoConstelacion />
             <p className="font-medium">{PASOS[paso % PASOS.length]}</p>
             <p className="text-sm text-apagado">Suele tardar entre 10 y 40 segundos.</p>
@@ -312,7 +382,10 @@ export default function Home() {
               <div className={`flex flex-col gap-6 p-6 ${panel}`}>
                 <div>
                   <p className="flex items-baseline gap-2">
-                    <span className="text-7xl font-semibold tracking-[-0.04em] tabular-nums">{resultado.puntaje}</span>
+                    <span className="text-7xl font-semibold tracking-[-0.04em] tabular-nums" aria-hidden="true">
+                      <Contador valor={resultado.puntaje} />
+                    </span>
+                    <span className="sr-only">Puntaje: {resultado.puntaje} de 100.</span>
                     <span className="text-xl text-apagado">/100</span>
                   </p>
                   <p className="mt-1 font-medium text-gemini-claro">{veredicto(resultado.puntaje)}</p>
@@ -344,8 +417,9 @@ export default function Home() {
                         key={r.requisito}
                         role="row"
                         onMouseEnter={() => setActivo(i)}
-                        className="border-b border-borde align-top max-sm:grid max-sm:grid-cols-[1fr_auto] transition-[opacity,background-color] duration-300 last:border-0"
+                        className="surgir border-b border-borde align-top transition-[opacity,background-color] duration-300 last:border-0 max-sm:grid max-sm:grid-cols-[1fr_auto]"
                         style={{
+                          animationDelay: `${i * 110}ms`,
                           opacity: activo !== null && activo !== i ? 0.4 : 1,
                           background: activo === i ? "rgb(244 241 255 / 0.04)" : undefined,
                         }}
@@ -369,8 +443,8 @@ export default function Home() {
               <div className={`p-6 ${panel}`}>
                 <h3 className="mb-4 font-semibold">Palabras clave de la oferta</h3>
                 <ul className="flex flex-wrap gap-2">
-                  {resultado.palabrasClave.map((p) => (
-                    <li key={p} className="rounded-full border border-borde bg-cielo-hondo/60 px-3 py-1 text-sm">
+                  {resultado.palabrasClave.map((p, i) => (
+                    <li key={p} style={{ animationDelay: `${600 + i * 45}ms` }} className="surgir rounded-full border border-borde bg-cielo-hondo/60 px-3 py-1 text-sm">
                       {p}
                     </li>
                   ))}
@@ -380,7 +454,7 @@ export default function Home() {
                 <h3 className="mb-4 font-semibold">Qué hacer</h3>
                 <ol className="space-y-3">
                   {resultado.sugerencias.map((s, i) => (
-                    <li key={s} className="flex gap-3 leading-relaxed text-tenue">
+                    <li key={s} style={{ animationDelay: `${800 + i * 140}ms` }} className="surgir flex gap-3 leading-relaxed text-tenue">
                       <span className="font-mono text-sm text-gemini-claro tabular-nums">{i + 1}</span>
                       {s}
                     </li>
